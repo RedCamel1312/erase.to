@@ -59,7 +59,7 @@ El remitente puede revocar un paquete mientras quede una copia en el servidor. L
 
 | Función | Comportamiento |
 | --- | --- |
-| Texto y archivos | Hasta **64 MiB en total**, incluidos hasta **8 MiB de texto UTF-8** y **8 archivos**. Los nombres y tipos de medios de los archivos están cifrados. |
+| Texto y archivos | Hasta **128 MiB en total**, incluidos hasta **64 MiB de texto UTF-8** y **8 archivos**. Los nombres y tipos de medios de los archivos están cifrados. |
 | Cifrado en el cliente | XChaCha20-Poly1305, un secreto aleatorio en el enlace y una frase de contraseña opcional con Argon2id. Una frase incorrecta no consume una recuperación. |
 | Disponibilidad limitada | La caducidad y el número de recuperaciones se aplican a la vez. La autorización, los cambios del contador y el borrado final son atómicos entre los procesos de API que comparten una instancia primaria de Valkey. |
 | Control del remitente | Una autorización independiente de revocación elimina la copia restante del servidor. No se incluye en el enlace del destinatario. |

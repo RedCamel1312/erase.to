@@ -19,6 +19,12 @@ if (!values.server)
     'Explicit --server required. This check transfers a synthetic maximum-size package.',
   );
 const client = new Client(values.server);
+const config = (await client.request('/api/config')) as {
+  max_content_bytes: number;
+  max_text_bytes: number;
+};
+assert.equal(config.max_content_bytes, MAX_CONTENT_BYTES);
+assert.equal(config.max_text_bytes, MAX_TEXT_BYTES);
 const expectedText = 'T'.repeat(MAX_TEXT_BYTES);
 const file = new Uint8Array(MAX_CONTENT_BYTES - MAX_TEXT_BYTES);
 for (let offset = 0; offset < file.length; offset++) file[offset] = offset % 256;

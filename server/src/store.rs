@@ -83,7 +83,7 @@ impl Store {
         payload_bytes: usize,
     ) -> redis::Cmd {
         // Reserving before appending the large packet avoids Vec doubling when the
-        // small trailing Lua arguments are added after a 64 MiB packet.
+        // small trailing Lua arguments are added after a large packet.
         let mut command = redis::Cmd::with_capacity(32, source.len() + payload_bytes + 4096);
         command.arg("EVAL");
         command.arg(source).arg(keys.len());

@@ -1,4 +1,4 @@
-import { encodeText, invalid, utf8 } from './encoding';
+import { boundedUtf8Length, encoder, encodeText, invalid, utf8 } from './encoding';
 import {
   MAX_CONTENT_BYTES,
   MAX_FILES,
@@ -47,51 +47,55 @@ export function pack(input: ContentInput): Uint8Array {
     !input ||
     typeof input !== 'object' ||
     typeof input.text !== 'string' ||
-    input.text.length > MAX_TEXT_BYTES ||
     !Array.isArray(input.files) ||
     input.files.length > MAX_FILES
   )
     invalid('Invalid note content.');
-  const text = encodeText(input.text);
+  const message = input.text;
+  if (message.length > MAX_TEXT_BYTES)
+    throw new ProtocolError('too_large', 'Text exceeds 64 MiB of UTF-8 data.');
+  const textLength = boundedUtf8Length(message, MAX_TEXT_BYTES);
+  if (textLength > MAX_TEXT_BYTES)
+    throw new ProtocolError('too_large', 'Text exceeds 64 MiB of UTF-8 data.');
+  if (!textLength && !input.files.length)
+    throw new ProtocolError('empty_content', 'Add text or a file.');
+  const names = new Set<string>();
+  let contentBytes = textLength;
+  const files = input.files.map((file) => {
+    if (!file || !(file.data instanceof Uint8Array)) invalid('Invalid file data.');
+    contentBytes += file.data.length;
+    if (contentBytes > MAX_CONTENT_BYTES)
+      throw new ProtocolError('too_large', 'The combined text and files exceed 128 MiB.');
+    const name = normalizeFilename(file.name);
+    const folded = name.toLowerCase();
+    if (names.has(folded))
+      throw new ProtocolError('duplicate_filename', 'File names must be unique.');
+    names.add(folded);
+    return {
+      name: encodeText(name),
+      mime: encodeText(normalizeMime(file.mime)),
+      data: file.data,
+    };
+  });
+  const logicalLength =
+    INNER_HEADER_BYTES +
+    textLength +
+    files.reduce((n, f) => n + 8 + f.name.length + f.mime.length + f.data.length, 0);
+  const padded = new Uint8Array(Math.ceil(logicalLength / PADDING_BYTES) * PADDING_BYTES);
   try {
-    if (text.length > MAX_TEXT_BYTES)
-      throw new ProtocolError('too_large', 'Text exceeds 8 MiB of UTF-8 data.');
-    if (!text.length && !input.files.length)
-      throw new ProtocolError('empty_content', 'Add text or a file.');
-    const names = new Set<string>();
-    let contentBytes = text.length;
-    const files = input.files.map((file) => {
-      if (!file || !(file.data instanceof Uint8Array)) invalid('Invalid file data.');
-      contentBytes += file.data.length;
-      if (contentBytes > MAX_CONTENT_BYTES)
-        throw new ProtocolError('too_large', 'The combined text and files exceed 64 MiB.');
-      const name = normalizeFilename(file.name);
-      const folded = name.toLowerCase();
-      if (names.has(folded))
-        throw new ProtocolError('duplicate_filename', 'File names must be unique.');
-      names.add(folded);
-      return {
-        name: encodeText(name),
-        mime: encodeText(normalizeMime(file.mime)),
-        data: file.data,
-      };
-    });
-    const logicalLength =
-      INNER_HEADER_BYTES +
-      text.length +
-      files.reduce((n, f) => n + 8 + f.name.length + f.mime.length + f.data.length, 0);
-    const padded = new Uint8Array(Math.ceil(logicalLength / PADDING_BYTES) * PADDING_BYTES);
     // Fill only padding: the envelope and file data overwrite the rest of the allocation.
     for (let n = logicalLength; n < padded.length; n += 65536)
       crypto.getRandomValues(padded.subarray(n, n + 65536));
     padded.set([69, 67, 78, 49]); // ECN1
     const view = new DataView(padded.buffer);
     view.setUint32(4, logicalLength, false);
-    view.setUint32(8, text.length, false);
+    view.setUint32(8, textLength, false);
     view.setUint16(12, files.length, false);
     let offset = INNER_HEADER_BYTES;
-    padded.set(text, offset);
-    offset += text.length;
+    const encoded = encoder.encodeInto(message, padded.subarray(offset, offset + textLength));
+    if (encoded.read !== message.length || encoded.written !== textLength)
+      invalid('Incomplete UTF-8 encoding.');
+    offset += textLength;
     for (const file of files) {
       view.setUint16(offset, file.name.length, false);
       view.setUint16(offset + 2, file.mime.length, false);
@@ -103,8 +107,9 @@ export function pack(input: ContentInput): Uint8Array {
       }
     }
     return padded;
-  } finally {
-    text.fill(0);
+  } catch (error) {
+    padded.fill(0);
+    throw error;
   }
 }
 export function unpack(padded: Uint8Array): ContentInput {

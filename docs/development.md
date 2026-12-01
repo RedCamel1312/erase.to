@@ -41,9 +41,11 @@ The following commands assume Bash and three terminals. First verify that port 6
 ERASE_CACHE_DIR=$(mktemp -d)
 valkey-server --bind 127.0.0.1 --port 6379 --protected-mode yes \
   --dir "$ERASE_CACHE_DIR" --save '' --appendonly no \
-  --maxmemory 512mb --maxmemory-policy noeviction \
+  --maxmemory 768mb --maxmemory-policy noeviction \
   --slowlog-log-slower-than -1 --slowlog-max-len 0 \
   --latency-monitor-threshold 0 --latency-tracking no --acllog-max-len 0 \
+  --client-output-buffer-limit "normal 512mb 256mb 15" \
+  --client-query-buffer-limit 384mb --proto-max-bulk-len 256mb \
   --loglevel warning
 ```
 

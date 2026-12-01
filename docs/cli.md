@@ -21,7 +21,7 @@ pnpm exec tsx cli/index.ts help
 
 Errors go to standard error and set a nonzero exit status. Positional arguments are rejected: content, links and capabilities belong on standard input rather than in command arguments. Paths and public service origins are arguments; avoid putting secrets in file names.
 
-Text is limited to 8 MiB of UTF-8 bytes; this is a byte limit, not a character count. Raw file bytes and text together are limited to 64 MiB. Up to eight files, including empty files, are allowed. An entirely empty text-only message is rejected. File names must satisfy the portable-name and collision checks in [the protocol](protocol.md). The CLI labels uploaded files `application/octet-stream`; their raw bytes are unchanged.
+Text is limited to 64 MiB of UTF-8 bytes; this is a byte limit, not a character count. Raw file bytes and text together are limited to 128 MiB. Up to eight files, including empty files, are allowed. An entirely empty text-only message is rejected. File names must satisfy the portable-name and collision checks in [the protocol](protocol.md). The CLI labels uploaded files `application/octet-stream`; their raw bytes are unchanged.
 
 Standard-input text is not trimmed, and a leading UTF-8 byte-order mark is preserved as U+FEFF. The `receive` command trims surrounding whitespace from its input link. Ill-formed UTF-8 is rejected.
 
@@ -117,7 +117,7 @@ The input may instead be a protected JSON file containing only `{ "id": "…", "
 
 ## Transport and failure behavior
 
-The CLI accepts HTTPS origins and loopback HTTP origins for development. It rejects user information in URLs, remote plaintext HTTP, query strings, fragments in the service origin, and non-root service paths. Redirects are rejected. Capabilities are sent in JSON bodies, with credentials omitted and an explicit `Origin` header. Each request has a 330-second timeout and a bounded response reader. The server also applies its own request and connection deadlines; a size below 64 MiB is not a promise of completion on a slow connection.
+The CLI accepts HTTPS origins and loopback HTTP origins for development. It rejects user information in URLs, remote plaintext HTTP, query strings, fragments in the service origin, and non-root service paths. Redirects are rejected. Capabilities are sent in JSON bodies, with credentials omitted and an explicit `Origin` header. Each request has a 330-second timeout and a bounded response reader. The server also applies its own request and connection deadlines; a size below 128 MiB is not a promise of completion on a slow connection.
 
 Every `.i2p` origin is also refused before DNS resolution. Use a browser with a trusted local I2P proxy for the [I2P service](i2p.md).
 

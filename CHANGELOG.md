@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.0 — 2026-12-01
+
+- Allow 64 MiB of text and 128 MiB of combined text and files.
+- Reduce large-text memory use and add an expanded editor.
+
 ## 3.2.0 — 2026-11-07
 
 - Add an I2P destination for text and files.
@@ -28,4 +33,4 @@
 - Enforce expiry and retrieval limits atomically; add sender revocation.
 - Add proof of work, local session cleanup, a CLI and optional Tor access.
 
-Version 3.0.0 introduces a new protocol and cannot open links from the earlier PHP or Node.js implementations. Versions 3.1 and 3.2 retain that protocol. Updating the application does not require restarting the message cache.
+Version 3.0.0 introduces a new protocol and cannot open links from the earlier PHP or Node.js implementations. Versions 3.1 through 3.3 retain that protocol. Older clients must be updated before receiving packages above their previous size limits. Updating the application does not require restarting the message cache.

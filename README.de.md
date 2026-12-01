@@ -59,7 +59,7 @@ Der Absender kann ein Paket widerrufen, solange eine Serverkopie vorhanden ist. 
 
 | Funktion | Verhalten |
 | --- | --- |
-| Text und Dateien | Bis zu **64 MiB insgesamt**, davon bis zu **8 MiB UTF-8-Text** und **8 Dateien**. Dateinamen und Medientypen sind verschlüsselt. |
+| Text und Dateien | Bis zu **128 MiB insgesamt**, davon bis zu **64 MiB UTF-8-Text** und **8 Dateien**. Dateinamen und Medientypen sind verschlüsselt. |
 | Verschlüsselung im Client | XChaCha20-Poly1305, ein zufälliges Linkgeheimnis und eine optionale Argon2id-Passphrase. Eine falsche Passphrase verbraucht keinen Abruf. |
 | Begrenzte Verfügbarkeit | Ablaufzeit und Abruflimit gelten gleichzeitig. Berechtigungsprüfung, Zähleränderung und endgültige Löschung erfolgen atomar über API-Prozesse hinweg, die dieselbe maßgebliche Valkey-Instanz nutzen. |
 | Kontrolle durch den Absender | Eine unabhängige Widerrufsberechtigung entfernt die verbleibende Serverkopie. Sie ist nicht im Link für den Empfänger enthalten. |

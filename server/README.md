@@ -22,7 +22,7 @@ Valkey must have `save ""`, `appendonly no`, a nonzero `maxmemory`, and `maxmemo
 | `STATIC_DIR` | `../web/dist` | Built frontend assets |
 | `POW_BITS` | `18` | Leading zero bits; accepted range 1–24 |
 | `MAX_NOTES` | `2048` | Maximum admitted live records |
-| `MAX_STORAGE_BYTES` | `268435456` | Conservatively charged packet/header/record budget |
+| `MAX_STORAGE_BYTES` | `402653184` | Conservatively charged packet/header/record budget |
 | `MAX_CHALLENGES` | `4096` | Maximum live challenge leases |
 | `MAX_IN_FLIGHT` | `2` | Per-process large-packet slots (2–256). Uploads may use all but one. Authorized opens can use every free slot. |
 | `REQUESTS_PER_SECOND` | `100` | Total anonymous request allowance across instances, split equally between public/create and access. Each bucket can burst to twice its own rate. |
@@ -63,4 +63,4 @@ cargo audit --file Cargo.lock
 
 Integration tests use actual HTTP and Valkey, independent app instances, and two separate server processes. They cover concurrent retrieval counts, capability separation, revocation, replay, expiry, storage limits, failed partial writes, request boundaries and security headers. Parser tests include 1,000 deterministic bounded malformed inputs. Transport tests use virtual time to verify deadlines despite continuous activity and stalled outgoing data. An ownership regression verifies that outgoing byte frames retain their packet slot after the body has been dropped.
 
-Load regressions exhaust the public rate allowance and stall an admitted upload while an existing recipient retrieves a one-view packet. Full-size tests upload two 64 MiB packets through separate instances and open both through one instance. They verify the three-record storage boundary, capacity rejection without proof or view consumption, and capability checks while both outgoing buffers are occupied.
+Load regressions exhaust the public rate allowance and stall an admitted upload while an existing recipient retrieves a one-view packet. Full-size tests upload two 128 MiB packets through separate instances and open both through one instance. The 384 MiB ledger admits both packets and a small note, then rejects a third full-size packet because of its overhead. The tests verify capacity rejection without proof or view consumption, and capability checks while both outgoing buffers are occupied.

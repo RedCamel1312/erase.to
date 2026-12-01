@@ -59,7 +59,7 @@ The sender can revoke a package while a server copy remains. Revocation cannot r
 
 | Feature | Behavior |
 | --- | --- |
-| Text and files | Up to **64 MiB total**, including up to **8 MiB of UTF-8 text** and **8 files**. File names and media types are encrypted. |
+| Text and files | Up to **128 MiB total**, including up to **64 MiB of UTF-8 text** and **8 files**. File names and media types are encrypted. |
 | Client encryption | XChaCha20-Poly1305, a random link secret and an optional Argon2id passphrase. A wrong passphrase does not consume a retrieval. |
 | Limited availability | Expiry and retrieval count apply together. Authorization, count changes and final deletion are atomic across API processes sharing one Valkey primary. |
 | Sender control | An independent revocation capability removes the remaining server copy. It is not included in the recipient's link. |

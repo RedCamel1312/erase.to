@@ -36,6 +36,23 @@ export function encodeText(value: string): Uint8Array {
   if (utf8(bytes) !== value) invalid('Invalid Unicode text.');
   return bytes;
 }
+export function boundedUtf8Length(value: string, limit: number): number {
+  let bytes = 0;
+  for (let i = 0; i < value.length; i++) {
+    const unit = value.charCodeAt(i);
+    if (unit <= 0x7f) bytes++;
+    else if (unit <= 0x7ff) bytes += 2;
+    else if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = value.charCodeAt(++i);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) invalid('Invalid Unicode text.');
+      bytes += 4;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) invalid('Invalid Unicode text.');
+    else bytes += 3;
+    // The caller needs only to distinguish an accepted length from overflow.
+    if (bytes > limit) return limit + 1;
+  }
+  return bytes;
+}
 export function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);

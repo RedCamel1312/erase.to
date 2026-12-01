@@ -5,8 +5,8 @@ use ring::rand::{SecureRandom, SystemRandom};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
-pub const MAX_CONTENT_BYTES: usize = 64 * 1024 * 1024;
-pub const MAX_TEXT_BYTES: usize = 8 * 1024 * 1024;
+pub const MAX_CONTENT_BYTES: usize = 128 * 1024 * 1024;
+pub const MAX_TEXT_BYTES: usize = 64 * 1024 * 1024;
 pub const MAX_PACKET_BYTES: usize = MAX_CONTENT_BYTES + 32768;
 pub const MAX_HEADER_BYTES: usize = 2048;
 

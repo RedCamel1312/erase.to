@@ -13,9 +13,9 @@ This file records the interface shared by the server and clients. Public protoco
 
 ## Protocol 1
 
-Content is text or up to 8 files. Total input limit 64 MiB; text limit 8 MiB. File names, MIME types and content lengths are encrypted. No compression or previews.
+Content is text or up to 8 files. Total input limit 128 MiB; text limit 64 MiB. File names, MIME types and content lengths are encrypted. No compression or previews.
 
-Create packet: ASCII `ERS1`, 4-byte unsigned big-endian header length (1..2048), UTF-8 JSON header, ciphertext. Ciphertext length is 16 plus a positive multiple of 4096. Maximum packet size 64 MiB + 32768 bytes (67141632).
+Create packet: ASCII `ERS1`, 4-byte unsigned big-endian header length (1..2048), UTF-8 JSON header, ciphertext. Ciphertext length is 16 plus a positive multiple of 4096. Maximum packet size 128 MiB + 32768 bytes (134250496).
 
 Header fields, in this serialization order:
 
@@ -38,7 +38,7 @@ Share link: `/view#1.<id>.<master-secret-base64url>`. Receiver captures fragment
 
 All JSON is strict; all API responses no-store. API accepts only same configured Origin, with absent Origin allowed for CLI (Sec-Fetch-Site must be absent or same-origin; cross-site and same-site rejected). All client calls send Origin including CLI. Config supports comma-separated PUBLIC_ORIGINS for HTTPS, onion and I2P origins. Host must match one configured origin. No proxy IP headers trusted or retained.
 
-- GET `/api/config`: `{protocol:1,max_content_bytes:67108864,max_text_bytes:8388608,max_files:8,max_views:100,max_ttl:604800,pow_bits:18}`.
+- GET `/api/config`: `{protocol:1,max_content_bytes:134217728,max_text_bytes:67108864,max_files:8,max_views:100,max_ttl:604800,pow_bits:18}`.
 - GET `/api/challenge`: `{challenge:string,bits:18,expires_at:number}` (Unix seconds).
 - POST `/api/notes`: body packet, `Content-Type: application/octet-stream`; `X-Erase-Challenge` and `X-Erase-Nonce` headers. Nonce decimal string 0..2^53-1. PoW SHA256(UTF8(challenge + '.' + lowerhex(SHA256(packet)) + '.' + nonce)) has first `bits` zero bits. Success 201 `{id,expires_at}`.
 - POST `/api/notes/:id/meta`: JSON `{token:base64url32bytes}` (peek capability). Success `{header:base64url-exact-header,expires_at:number,remaining:number}`; no ciphertext.

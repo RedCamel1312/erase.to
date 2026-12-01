@@ -257,7 +257,7 @@ async fn two_parallel_full_size_packets_survive_upload_and_consuming_delivery() 
         .unwrap();
     assert_eq!(limits["max_content_bytes"], MAX_CONTENT_BYTES);
     assert_eq!(limits["max_text_bytes"], MAX_TEXT_BYTES);
-    fn full_size_note() -> Note {
+    fn sized_note(content_bytes: usize) -> Note {
         let mut note = Note::new(1);
         note.header.ttl = 600;
         let header = serde_json::to_vec(&note.header).unwrap();
@@ -266,12 +266,12 @@ async fn two_parallel_full_size_packets_survive_upload_and_consuming_delivery() 
             .extend_from_slice(&(header.len() as u32).to_be_bytes());
         note.packet.extend_from_slice(&header);
         note.packet
-            .resize(8 + header.len() + MAX_CONTENT_BYTES + 4096 + 16, 42);
+            .resize(8 + header.len() + content_bytes + 4096 + 16, 42);
         assert!(note.packet.len() < MAX_PACKET_BYTES);
         note
     }
-    let first = full_size_note();
-    let second = full_size_note();
+    let first = sized_note(MAX_CONTENT_BYTES);
+    let second = sized_note(MAX_CONTENT_BYTES);
     let (first_proof, second_proof) =
         tokio::join!(app.proof(&first.packet), app.proof(&second.packet));
     let (first_created, second_created) = tokio::join!(
@@ -295,15 +295,16 @@ async fn two_parallel_full_size_packets_survive_upload_and_consuming_delivery() 
     assert_eq!(second_created.status(), StatusCode::CREATED);
     drop(first_created);
     drop(second_created);
-    // 256 MiB admission holds three full-size records including their overhead.
-    let third = full_size_note();
+    // The default 384 MiB budget holds two maximum-size packets plus a small
+    // note, but a third maximum-size packet exceeds it once overhead is charged.
+    let third = sized_note(0);
     app.create(&third).await;
     let third_id = third.header.id.clone();
     let third_revoke = third.revoke.clone();
     let third_read = third.read.clone();
     let third_peek = third.peek.clone();
     drop(third);
-    let fourth = full_size_note();
+    let fourth = sized_note(MAX_CONTENT_BYTES);
     let fourth_proof = app.proof(&fourth.packet).await;
     assert_eq!(
         app.upload(&fourth, &fourth_proof).await.status(),

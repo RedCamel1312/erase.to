@@ -10,14 +10,14 @@ All integers in binary envelopes use unsigned big-endian encoding. JSON header n
 
 | Item | Limit |
 | --- | --- |
-| Combined UTF-8 text and raw file bytes | 67,108,864 bytes (64 MiB) |
-| UTF-8 text | 8,388,608 bytes (8 MiB) |
+| Combined UTF-8 text and raw file bytes | 134,217,728 bytes (128 MiB) |
+| UTF-8 text | 67,108,864 bytes (64 MiB) |
 | Files | 8, including empty files |
 | File name | 255 UTF-8 bytes after NFC normalization |
 | Media type | 127 ASCII bytes |
 | Passphrase | 1–1,024 UTF-8 bytes when enabled |
 | Header | 1–2,048 bytes |
-| Complete upload packet | 67,141,632 bytes (content limit + 32,768) |
+| Complete upload packet | 134,250,496 bytes (content limit + 32,768) |
 | Lifetime | 60–604,800 seconds |
 | Authorized opens | 1–100 |
 

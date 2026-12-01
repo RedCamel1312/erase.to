@@ -11,6 +11,7 @@
   let linkElement = $state<HTMLInputElement>();
   let passphraseOpen = $state(false);
   let dragging = $state(false);
+  let expanded = $state(false);
   let measurement = $state({ bytes: 0, lines: 1, pending: false });
   const metrics = new TextMetrics((value) => (measurement = value));
   $effect(() => {
@@ -32,6 +33,13 @@
   const overLimit = $derived(
     textBytes > limits.max_text_bytes ||
       (model.mode === 'files' && textBytes + fileBytes > limits.max_content_bytes),
+  );
+  const limitNotice = $derived(
+    measurement.pending || !overLimit
+      ? ''
+      : textBytes > limits.max_text_bytes
+        ? `The message exceeds the ${sizeLabel(limits.max_text_bytes)} text limit. Your complete draft is still here.`
+        : `Text and files exceed the ${sizeLabel(limits.max_content_bytes)} combined limit. Your complete draft is still here.`,
   );
   const hasContent = $derived(
     Boolean(/\S/.test(model.text) || (model.mode === 'files' && model.files.length)),
@@ -77,6 +85,7 @@
     controller.clear();
     passphraseOpen = false;
     dragging = false;
+    expanded = false;
     await tick();
     messageElement?.focus();
   }
@@ -129,9 +138,21 @@
               >{/if}</button
           >
         </div>
-        <button type="button" class="clear-button" title="Clear all local content" onclick={clear}
-          ><Icon name="clear" size={16} /><span>Clear</span></button
-        >
+        <div class="editor-tools">
+          <button
+            type="button"
+            class="clear-button"
+            aria-controls="message"
+            aria-expanded={expanded}
+            onclick={() => (expanded = !expanded)}
+            >{expanded ? 'Reduce editor' : 'Expand editor'}</button
+          ><button
+            type="button"
+            class="clear-button"
+            title="Clear all local content"
+            onclick={clear}><Icon name="clear" size={16} /><span>Clear</span></button
+          >
+        </div>
       </div>
       <div class="content-editor">
         {#if model.mode === 'files'}
@@ -191,15 +212,16 @@
         >
         <textarea
           id="message"
-          aria-describedby="size-counter"
+          aria-describedby={limitNotice ? 'size-counter text-limit-notice' : 'size-counter'}
+          aria-invalid={Boolean(limitNotice)}
           bind:this={messageElement}
           bind:value={model.text}
           oninput={() => controller.edit()}
           class:compact={model.mode === 'files'}
+          class:expanded
           placeholder={model.mode === 'files'
             ? 'Optional message for the recipient…'
             : 'Write the information you want to share…'}
-          maxlength={limits.max_text_bytes}
           spellcheck="false"
           autocapitalize="off"
           autocomplete="off"
@@ -221,6 +243,9 @@
             )}</span
           >
         </div>
+        {#if limitNotice}<p id="text-limit-notice" class="text-limit-notice" role="alert">
+            {limitNotice}
+          </p>{/if}
       </div>
       <div class="delivery-settings">
         <div class="settings-row">

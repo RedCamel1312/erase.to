@@ -53,7 +53,7 @@ impl Config {
         config.max_notes = number("MAX_NOTES", 2048, 1, 100000)?;
         config.max_storage_bytes = number(
             "MAX_STORAGE_BYTES",
-            256 * 1024 * 1024,
+            384 * 1024 * 1024,
             1024,
             2 * 1024 * 1024 * 1024,
         )?;
@@ -110,7 +110,7 @@ impl Config {
             challenge_seconds: 420,
             max_challenges: 4096,
             max_notes: 2048,
-            max_storage_bytes: 256 * 1024 * 1024,
+            max_storage_bytes: 384 * 1024 * 1024,
             max_in_flight: 2,
             request_rate: 100,
             challenge_rate: 10,

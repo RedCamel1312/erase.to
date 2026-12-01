@@ -1,5 +1,24 @@
 export type TextMeasurement = { bytes: number; lines: number; pending: boolean };
-const CHUNK_UNITS = 65536;
+const CHUNK_UNITS = 262144;
+export function utf8ByteLength(text: string): number {
+  let bytes = text.length;
+  for (let offset = 0; offset < text.length; offset++) {
+    const code = text.charCodeAt(offset);
+    if (code < 0x80) continue;
+    if (code < 0x800) bytes++;
+    else if (
+      code >= 0xd800 &&
+      code <= 0xdbff &&
+      offset + 1 < text.length &&
+      text.charCodeAt(offset + 1) >= 0xdc00 &&
+      text.charCodeAt(offset + 1) <= 0xdfff
+    ) {
+      bytes += 2;
+      offset++;
+    } else bytes += 2;
+  }
+  return bytes;
+}
 // Count without allocating an encoded copy of a potentially large draft. Long
 // inputs yield between bounded chunks; replacing/clearing the draft cancels work.
 export class TextMetrics {

@@ -37,7 +37,7 @@ pnpm exec vitest run cli/client.test.ts
 - Local rejection of a wrong passphrase before a consuming action.
 - Tampered ciphertext, tag and exact header bytes.
 - Unicode, byte-order marks, control characters, binary files and empty files.
-- A complete 64 MiB authenticated-encryption/decryption round trip with a passphrase, content-hash comparison, rejection of one extra byte, the 8 MiB text limit and exact padding boundaries.
+- A complete 128 MiB authenticated-encryption/decryption round trip with a passphrase, content-hash comparison, rejection of one extra byte, the 64 MiB text limit and exact padding boundaries.
 - Canonical base64url/header parsing, invalid ranges, truncated content, unsafe names and duplicate filenames.
 - Bit-based proof of work, expiry and cancellation.
 
@@ -109,13 +109,13 @@ This test does not inspect kernel settings, proxy temporary files or browser ren
 
 ### Maximum-size HTTP round trip
 
-After applying the 64 MiB request and cache-buffer settings, exercise the complete transport boundary against the same explicitly selected test instance:
+After applying the 128 MiB request and cache-buffer settings, exercise the complete transport boundary against the same explicitly selected test instance:
 
 ```sh
 pnpm exec tsx tests/large-handoff.ts --server http://127.0.0.1:3001
 ```
 
-This transfers a synthetic package containing 8 MiB of text and 56 MiB of binary file data, with an additional passphrase. It verifies the complete text, file length and SHA-256 digest, the remaining retrieval count, revocation and rejection of a later open. It uses real encryption, proof of work and HTTP, and attempts to remove its own remaining package on exit. It must have enough cache capacity and must not be run against a live cache without the operator's authorization.
+This transfers a synthetic package containing 64 MiB of text and 64 MiB of binary file data, with an additional passphrase. It verifies the complete text, file length and SHA-256 digest, the remaining retrieval count, revocation and rejection of a later open. It uses real encryption, proof of work and HTTP, and attempts to remove its own remaining package on exit. It must have enough cache capacity and must not be run against a live cache without the operator's authorization.
 
 The Node process can use several hundred MiB while performing this test. Its result establishes behavior for the tested client, transport and server configuration; it does not establish browser peak memory or usability on every device. Test the real browser and network route separately, especially for mobile devices and Tor.
 

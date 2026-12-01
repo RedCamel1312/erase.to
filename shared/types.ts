@@ -1,6 +1,6 @@
 export const PROTOCOL_VERSION = 1;
-export const MAX_CONTENT_BYTES = 64 * 1024 * 1024;
-export const MAX_TEXT_BYTES = 8 * 1024 * 1024;
+export const MAX_CONTENT_BYTES = 128 * 1024 * 1024;
+export const MAX_TEXT_BYTES = 64 * 1024 * 1024;
 export const MAX_FILES = 8;
 export const MAX_FILENAME_BYTES = 255;
 export const MAX_MIME_BYTES = 127;

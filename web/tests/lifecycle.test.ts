@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Composer, Reader, composerState, readerState } from '../src/lib/controllers.ts';
+import { Composer, Reader, composerState, readerState, sizeLabel } from '../src/lib/controllers.ts';
 import { SensitiveSession, ObjectUrls } from '../src/lib/session.ts';
 import { WorkerFailure } from '../src/lib/worker.ts';
 import type { CryptoPort, WorkerMethods } from '../src/lib/worker.ts';
@@ -148,7 +148,7 @@ describe('sender lifecycle', () => {
     Object.defineProperty(large, 'size', { value: LIMITS.max_content_bytes + 1 });
     controller.addFiles([large]);
     expect(state.files).toEqual([]);
-    expect(state.error).toMatch(/64.0 MiB/);
+    expect(state.error).toContain(sizeLabel(LIMITS.max_content_bytes));
     controller.destroy();
   });
   it('creates a fragment-only link, clears the draft, and revokes with the separate capability', async () => {

@@ -55,10 +55,11 @@ fn fixed_limits_and_resource_defaults_match_large_client_transfers() {
         protocol::{MAX_CONTENT_BYTES, MAX_TEXT_BYTES},
     };
     let config = Config::new("https://erase.test", "redis://127.0.0.1/".into()).unwrap();
-    assert_eq!(MAX_CONTENT_BYTES, 67_108_864);
-    assert_eq!(MAX_TEXT_BYTES, 8_388_608);
-    assert_eq!(MAX_PACKET_BYTES, 67_141_632);
+    assert_eq!(MAX_CONTENT_BYTES, 134_217_728);
+    assert_eq!(MAX_TEXT_BYTES, 67_108_864);
+    assert_eq!(MAX_PACKET_BYTES, 134_250_496);
     assert_eq!(config.max_in_flight, 2);
+    assert_eq!(config.max_storage_bytes, 402_653_184);
     assert_eq!(config.challenge_seconds, 420);
     assert_eq!(config.request_timeout.as_secs(), 300);
     assert_eq!(config.connection_lifetime.as_secs(), 360);

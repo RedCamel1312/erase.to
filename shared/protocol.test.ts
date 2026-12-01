@@ -1,6 +1,7 @@
 import { createHash, hkdfSync } from 'node:crypto';
 import sodium from 'libsodium-wrappers-sumo';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { boundedUtf8Length, encoder } from './encoding';
 import {
   ARGON_MEMORY_BYTES,
   ARGON_OPSLIMIT,
@@ -180,6 +181,61 @@ describe('protocol cryptography', () => {
 });
 
 describe('bounded canonical envelopes', () => {
+  it('preserves the UTF-8 envelope for Unicode boundaries without normalizing text', () => {
+    const points = [0, 0x7f, 0x80, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xfeff, 0xffff, 0x10000, 0x10ffff];
+    let seed = 0xc0ffee;
+    for (let i = 0; i < 4096; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const point = seed % 0x110000;
+      if (point < 0xd800 || point > 0xdfff) points.push(point);
+    }
+    const value = '\ufeff' + String.fromCodePoint(...points) + '\r\ne\u0301\u0000';
+    const expected = Buffer.from(value, 'utf8');
+    const packet = pack({ text: value, files: [] });
+    const header = Buffer.alloc(14);
+    header.write('ECN1');
+    header.writeUInt32BE(14 + expected.length, 4);
+    header.writeUInt32BE(expected.length, 8);
+    expect(Buffer.from(packet.subarray(0, 14 + expected.length))).toEqual(
+      Buffer.concat([header, expected]),
+    );
+    expect(unpack(packet).text).toBe(value);
+    for (const limit of [0, 1, expected.length - 1, expected.length, expected.length + 1])
+      expect(boundedUtf8Length(value, limit)).toBe(Math.min(expected.length, limit + 1));
+    packet.fill(0);
+  });
+  it('rejects unpaired surrogates instead of replacing them during UTF-8 encoding', () => {
+    for (const value of [
+      '\ud800',
+      '\udbff',
+      '\udc00',
+      '\udfff',
+      '\ud800a',
+      '\udbff\u0000',
+      '\ud800\ud800',
+      'a\udc00',
+      '\ud800\udc00\udbff',
+    ]) {
+      expect(() => pack({ text: value, files: [] })).toThrow('Invalid Unicode text.');
+    }
+  });
+  it('clears and rejects an incomplete encoded envelope', () => {
+    let destination: Uint8Array | undefined;
+    const encode = vi.spyOn(encoder, 'encodeInto').mockImplementationOnce((_, target) => {
+      destination = target;
+      target.fill(65);
+      return { read: 1, written: 1 };
+    });
+    try {
+      expect(() => pack({ text: 'synthetic message', files: [] })).toThrow(
+        'Incomplete UTF-8 encoding.',
+      );
+      expect(destination).toBeDefined();
+      expect(new Uint8Array(destination!.buffer).every((byte) => byte === 0)).toBe(true);
+    } finally {
+      encode.mockRestore();
+    }
+  });
   it('pads complete content to 4 KiB buckets including encrypted length fields', () => {
     expect(pack({ text: 'a', files: [] }).length).toBe(4096);
     expect(pack({ text: 'a'.repeat(4082), files: [] }).length).toBe(4096);
@@ -190,10 +246,22 @@ describe('bounded canonical envelopes', () => {
   });
   it('handles maximum control-character text without JSON size inflation', () => {
     const input = { text: '\u0000'.repeat(MAX_TEXT_BYTES), files: [] };
-    expect(unpack(pack(input))).toEqual(input);
+    const packet = pack(input);
+    expect(unpack(packet)).toEqual(input);
+    packet.fill(0);
+    expect(() => pack({ text: input.text + 'a', files: [] })).toThrow('Text exceeds');
     expect(() => pack({ text: 'é'.repeat(MAX_TEXT_BYTES), files: [] })).toThrow();
   });
-  it('authenticates exactly 64 MiB with a passphrase and rejects one extra byte', async () => {
+  it('accepts exactly 64 MiB of multibyte text and refuses one more UTF-8 byte', () => {
+    const value = 'é'.repeat((MAX_TEXT_BYTES - 4) / 2) + '𐀀';
+    expect(Buffer.byteLength(value, 'utf8')).toBe(MAX_TEXT_BYTES);
+    const packet = pack({ text: value, files: [] });
+    expect(new DataView(packet.buffer).getUint32(8, false)).toBe(MAX_TEXT_BYTES);
+    expect(unpack(packet).text).toBe(value);
+    packet.fill(0);
+    expect(() => pack({ text: value + 'a', files: [] })).toThrow('Text exceeds');
+  });
+  it('authenticates the full 128 MiB with a passphrase and rejects one extra byte', async () => {
     const data = new Uint8Array(MAX_CONTENT_BYTES - 1).fill(197);
     data[0] = 0;
     data[65535] = 128;
@@ -211,7 +279,7 @@ describe('bounded canonical envelopes', () => {
     try {
       output = await decrypt(note.packet, prepared);
       expect(output.text).toBe('a');
-      expect(output.files[0]!.data.length).toBe(64 * 1024 * 1024 - 1);
+      expect(output.files[0]!.data.length).toBe(MAX_CONTENT_BYTES - 1);
       expect(digest(output.files[0]!.data)).toBe(expectedDigest);
       expect(output.files[0]!.mime).toBe('application/octet-stream');
       expect(note.packet.length).toBeLessThanOrEqual(MAX_PACKET_BYTES);

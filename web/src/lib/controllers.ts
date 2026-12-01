@@ -5,13 +5,13 @@ import type { CryptoPort } from './worker.ts';
 import { SensitiveSession, ObjectUrls } from './session.ts';
 import type { ClearReason } from './session.ts';
 import type { ContentInput } from '../../../shared/index.ts';
+import { utf8ByteLength } from './text-metrics.ts';
 type Dependencies = {
   api?: Api;
   worker?: () => CryptoPort;
   origin?: () => string;
   clipboard?: (text: string) => Promise<void>;
 };
-const encoder = new TextEncoder();
 export function sizeLabel(bytes: number): string {
   return bytes < 1048576
     ? `${(bytes / 1024).toFixed(bytes ? 1 : 0)} KiB`
@@ -152,7 +152,7 @@ export class Composer {
     const limits = this.state.config ?? LIMITS;
     if (
       all.length > limits.max_files ||
-      all.reduce((sum, file) => sum + file.size, 0) + encoder.encode(this.state.text).length >
+      all.reduce((sum, file) => sum + file.size, 0) + utf8ByteLength(this.state.text) >
         limits.max_content_bytes
     ) {
       this.state.error = `Select up to ${limits.max_files} files, with at most ${sizeLabel(limits.max_content_bytes)} total content.`;
@@ -171,12 +171,18 @@ export class Composer {
     const state = this.state;
     const limits = state.config!;
     const files = state.mode === 'files' ? [...state.files] : [];
-    const textBytes = encoder.encode(state.text).length;
+    const textBytes = utf8ByteLength(state.text);
+    if (textBytes > limits.max_text_bytes) {
+      state.error = `The message is ${sizeLabel(textBytes)}. The text limit is ${sizeLabel(limits.max_text_bytes)}. The complete draft is still here.`;
+      return;
+    }
+    if (textBytes + files.reduce((sum, file) => sum + file.size, 0) > limits.max_content_bytes) {
+      state.error = `Text and files exceed the ${sizeLabel(limits.max_content_bytes)} combined limit. The complete draft is still here.`;
+      return;
+    }
     if (
       (!/\S/.test(state.text) && !files.length) ||
       files.length > limits.max_files ||
-      textBytes > limits.max_text_bytes ||
-      textBytes + files.reduce((sum, file) => sum + file.size, 0) > limits.max_content_bytes ||
       !Number.isInteger(state.views) ||
       state.views < 1 ||
       state.views > limits.max_views ||

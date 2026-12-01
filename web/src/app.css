@@ -303,6 +303,20 @@ p {
 .content-editor {
   position: relative;
 }
+.editor-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.editor-tools .clear-button {
+  min-height: 44px;
+}
+.text-limit-notice {
+  margin: 0;
+  padding: 8px 20px 14px;
+  color: var(--error);
+  font-size: 0.8rem;
+}
 .content-editor textarea {
   display: block;
   width: 100%;
@@ -1299,5 +1313,21 @@ input.share-link {
   input:not([type='file']),
   select {
     font-size: max(16px, 1rem);
+  }
+}
+.content-editor textarea.expanded {
+  min-height: max(360px, 70svh);
+}
+@media (max-width: 520px) {
+  .compose-head {
+    flex-wrap: wrap;
+  }
+  .editor-tools {
+    gap: 4px;
+    margin-left: auto;
+  }
+  .editor-tools .clear-button {
+    padding-inline: 5px;
+    font-size: 0.73rem;
   }
 }

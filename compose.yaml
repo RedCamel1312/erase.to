@@ -8,7 +8,7 @@ services:
       - --appendonly
       - "no"
       - --maxmemory
-      - 512mb
+      - 768mb
       - --maxmemory-policy
       - noeviction
       - --slowlog-log-slower-than
@@ -20,11 +20,11 @@ services:
       - --latency-tracking
       - "no"
       - --client-output-buffer-limit
-      - "normal 256mb 128mb 15"
+      - "normal 512mb 256mb 15"
       - --client-query-buffer-limit
-      - 192mb
+      - 384mb
       - --proto-max-bulk-len
-      - 128mb
+      - 256mb
       - --acllog-max-len
       - "0"
       - --maxclients
@@ -35,8 +35,8 @@ services:
     read_only: true
     tmpfs:
       - /data:rw,noexec,nosuid,nodev,size=1m,uid=999,gid=999,mode=0700
-    mem_limit: 1g
-    memswap_limit: 1g
+    mem_limit: 1536m
+    memswap_limit: 1536m
     pids_limit: 32
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -61,12 +61,12 @@ services:
       CACHE_URL: redis://cache:6379/
       PUBLIC_ORIGINS: ${PUBLIC_ORIGINS:-http://127.0.0.1:3001}
       MAX_IN_FLIGHT: "2"
-      MAX_STORAGE_BYTES: "268435456"
+      MAX_STORAGE_BYTES: "402653184"
     depends_on:
       cache: {condition: service_healthy}
     read_only: true
-    mem_limit: 768m
-    memswap_limit: 768m
+    mem_limit: 1024m
+    memswap_limit: 1024m
     pids_limit: 64
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

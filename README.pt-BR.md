@@ -59,7 +59,7 @@ O remetente pode revogar um pacote enquanto houver uma cópia no servidor. A rev
 
 | Recurso | Comportamento |
 | --- | --- |
-| Texto e arquivos | Até **64 MiB no total**, incluindo até **8 MiB de texto UTF-8** e **8 arquivos**. Os nomes e tipos de mídia dos arquivos são criptografados. |
+| Texto e arquivos | Até **128 MiB no total**, incluindo até **64 MiB de texto UTF-8** e **8 arquivos**. Os nomes e tipos de mídia dos arquivos são criptografados. |
 | Criptografia no cliente | XChaCha20-Poly1305, um segredo aleatório no link e uma frase-senha opcional com Argon2id. Uma frase incorreta não consome uma retirada. |
 | Disponibilidade limitada | O prazo de validade e o número de retiradas valem ao mesmo tempo. A autorização, as alterações do contador e a exclusão final são atômicas entre processos de API que compartilham uma única instância primária do Valkey. |
 | Controle do remetente | Uma credencial independente de revogação remove a cópia restante no servidor. Ela não faz parte do link do destinatário. |

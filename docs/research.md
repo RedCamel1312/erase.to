@@ -22,7 +22,7 @@ The read capability depends on both inputs in passphrase mode. Metadata contains
 
 RFC 5869 explains the extract/expand structure of HKDF and the use of context information to distinguish derived key material. erase.to uses different context labels for metadata access, content encryption and authorized retrieval. The random message ID also scopes derivation. The revoke capability is independently random and absent from the recipient link. [RFC 5869, especially section 3.2](https://www.rfc-editor.org/rfc/rfc5869).
 
-HKDF runs through WebCrypto rather than an application-written primitive. A server receiving an authorization token does not receive a symmetric encryption key. The tests independently reproduce the derivation with Node's native HKDF to catch differences in byte representation or labels. [WebCrypto deriveBits](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveBits), [libsodium's HKDF explanation](https://doc.libsodium.org/key_derivation/hkdf).
+HKDF normally runs through WebCrypto. The build-pinned I2P origin uses the same HKDF-SHA-256 from the bundled library when WebCrypto is unavailable; see the [protocol specification](protocol.md). A server receiving an authorization token does not receive a symmetric encryption key. The tests independently reproduce the derivation with Node's native HKDF to catch differences in byte representation or labels. [WebCrypto deriveBits](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveBits), [libsodium's HKDF explanation](https://doc.libsodium.org/key_derivation/hkdf).
 
 ## Atomic state and failure semantics
 
