@@ -4,6 +4,7 @@
 
 - Allow 64 MiB of text and 128 MiB of combined text and files.
 - Reduce large-text memory use and add an expanded editor.
+- Update the URL parser to fix a reported stack overflow.
 
 ## 3.2.0 — 2026-11-07
 

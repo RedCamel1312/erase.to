@@ -13,7 +13,9 @@ import {
 } from '../shared/index';
 import type { CreatedNote } from '../shared/index';
 
-const { values } = parseArgs({ options: { server: { type: 'string' } } });
+const { values } = parseArgs({
+  options: { server: { type: 'string' }, 'file-only': { type: 'boolean', default: false } },
+});
 if (!values.server)
   throw new Error(
     'Explicit --server required. This check transfers a synthetic maximum-size package.',
@@ -25,8 +27,8 @@ const config = (await client.request('/api/config')) as {
 };
 assert.equal(config.max_content_bytes, MAX_CONTENT_BYTES);
 assert.equal(config.max_text_bytes, MAX_TEXT_BYTES);
-const expectedText = 'T'.repeat(MAX_TEXT_BYTES);
-const file = new Uint8Array(MAX_CONTENT_BYTES - MAX_TEXT_BYTES);
+const expectedText = values['file-only'] ? '' : 'T'.repeat(MAX_TEXT_BYTES);
+const file = new Uint8Array(MAX_CONTENT_BYTES - expectedText.length);
 for (let offset = 0; offset < file.length; offset++) file[offset] = offset % 256;
 const expectedDigest = createHash('sha256').update(file).digest('hex');
 let note: CreatedNote | undefined;
@@ -60,7 +62,7 @@ try {
   assert.equal(content.text, expectedText);
   assert.equal(content.files.length, 1);
   assert.equal(content.files[0]!.name, 'synthetic-boundary.bin');
-  assert.equal(content.files[0]!.data.length, MAX_CONTENT_BYTES - MAX_TEXT_BYTES);
+  assert.equal(content.files[0]!.data.length, MAX_CONTENT_BYTES - expectedText.length);
   assert.equal(createHash('sha256').update(content.files[0]!.data).digest('hex'), expectedDigest);
   content.files[0]!.data.fill(0);
   received.fill(0);
@@ -68,7 +70,7 @@ try {
   await client.revoke(note.id, note.revokeToken);
   await assert.rejects(client.open(note.id, prepared.readToken));
   process.stdout.write(
-    `PASS ${MAX_CONTENT_BYTES} content bytes, ${MAX_TEXT_BYTES} text bytes, exact file digest, passphrase, retrieval count and revocation.\n`,
+    `PASS ${MAX_CONTENT_BYTES} content bytes, ${expectedText.length} text bytes, exact file digest, passphrase, retrieval count and revocation.\n`,
   );
 } finally {
   decryptionKey?.fill(0);

@@ -181,6 +181,8 @@ jobs:
         run: pnpm exec tsx tests/e2e.ts --server http://127.0.0.1:3001
       - name: Verify a full-size encrypted text and file handoff
         run: pnpm exec tsx tests/large-handoff.ts --server http://127.0.0.1:3001
+      - name: Verify a full-size encrypted file without text
+        run: pnpm exec tsx tests/large-handoff.ts --server http://127.0.0.1:3001 --file-only
       - name: Report only container status on failure
         if: failure()
         run: |

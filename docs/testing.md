@@ -115,6 +115,8 @@ After applying the 128 MiB request and cache-buffer settings, exercise the compl
 pnpm exec tsx tests/large-handoff.ts --server http://127.0.0.1:3001
 ```
 
+Add `--file-only` to send a single 128 MiB file without text. Both modes are exercised in CI.
+
 This transfers a synthetic package containing 64 MiB of text and 64 MiB of binary file data, with an additional passphrase. It verifies the complete text, file length and SHA-256 digest, the remaining retrieval count, revocation and rejection of a later open. It uses real encryption, proof of work and HTTP, and attempts to remove its own remaining package on exit. It must have enough cache capacity and must not be run against a live cache without the operator's authorization.
 
 The Node process can use several hundred MiB while performing this test. Its result establishes behavior for the tested client, transport and server configuration; it does not establish browser peak memory or usability on every device. Test the real browser and network route separately, especially for mobile devices and Tor.
