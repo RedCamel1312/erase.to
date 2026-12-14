@@ -12,7 +12,7 @@ ARG VITE_I2P_URL=""
 ENV VITE_I2P_URL=$VITE_I2P_URL
 RUN pnpm build
 
-FROM rust:1.99.1-bookworm@sha256:c9155318d07341301a78b45ecdd81af2e43b8b297d64e8fd4c5e80d7735607c3 AS server
+FROM rust:1.100.1-bookworm@sha256:e8e9a26557403bec5a37ba8b0c3f57ec0992f984ade7dee820071ab418a86b85 AS server
 WORKDIR /source/server
 COPY server ./
 RUN cargo build --release --locked
